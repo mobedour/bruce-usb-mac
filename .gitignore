@@ -1,3 +1,6 @@
 *.app/
 .DS_Store
 *.zip
+
+*.dmg
+*.dmg.sha256

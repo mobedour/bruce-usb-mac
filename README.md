@@ -6,6 +6,10 @@ Mirror the M5Stack Cardputer display and navigate [Bruce firmware](https://githu
 
 ![Cardputer menu rendered from USB drawing commands](Cardputer.png)
 
+## Install
+
+[Download the universal DMG for macOS 14+](https://github.com/mobedour/bruce-usb-mac/releases/latest/download/Bruce-USB-1.0.0-universal.dmg). Open it, drag Bruce USB to Applications and eject the disk image. See the [release notes](https://github.com/mobedour/bruce-usb-mac/releases/latest) for first-launch instructions. The app is ad-hoc signed and unnotarized.
+
 ## Build and open
 
 Use macOS 14 or later with recent Xcode Command Line Tools. Run these commands from the project directory.
@@ -15,7 +19,7 @@ bash build.sh
 open "Bruce USB.app"
 ```
 
-The script builds a locally signed app for your Mac. The app is not notarized.
+The script builds a locally signed app for Apple silicon and Intel. Run `bash package.sh` to create the DMG and SHA-256 checksum.
 
 ## Connect
 

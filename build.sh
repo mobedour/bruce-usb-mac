@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
 app="$work/Bruce USB.app"
 mkdir -p "$app/Contents/MacOS"
 cat > "$app/Contents/Info.plist" <<'PLIST'
@@ -11,7 +12,9 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>BruceUSB</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>Shark.icns</string>
-<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>1.0.0</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>CFBundleVersion</key><string>4</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
@@ -24,7 +27,10 @@ for n in 16 32 128 256 512; do
 done
 iconutil -c icns "$icons" -o "$app/Contents/Resources/Shark.icns"
 cp FontLicense.txt "$app/Contents/Resources/"
-swiftc -parse-as-library Bruce.swift Mirror.swift Font.swift -o "$app/Contents/MacOS/BruceUSB"
+for arch in arm64 x86_64; do
+    swiftc -O -target "$arch-apple-macosx14.0" -parse-as-library Bruce.swift Mirror.swift Font.swift -o "$work/$arch"
+done
+lipo -create "$work/arm64" "$work/x86_64" -output "$app/Contents/MacOS/BruceUSB"
 xattr -cr "$app"
 codesign --force --sign - "$app"
 ditto --norsrc "$app" "Bruce USB.app"
@@ -33,4 +39,5 @@ xattr -cr "$app"
 xattr -d com.apple.FinderInfo "$app" 2>/dev/null || true
 codesign --verify "$app"
 touch "$app"
+[ "${BRUCE_PACKAGE:-0}" != 1 ] || exit 0
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app" || true
